@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Просмотрщик заказов курьера</title>
+    <style>
+        :root {
+            --bg-dark: #1e1e1e;
+            --card-dark: #3a3a3a;
+            --text-dark: #ffffff;
+            --text-muted-dark: #a8a8a8;
+            
+            --bg-light: #f5f5f5;
+            --card-light: #f2f2f2;
+            --text-light: #000000;
+            --text-muted-light: #666666;
+            
+            --accent-green: #6cc24a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-dark);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            transition: background-color 0.3s;
+        }
+
+        .header {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            background: #333;
+            color: #fff;
+            border: 1px solid #555;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            background: #444;
+        }
+
+        .filter-btn.active {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+            color: #000;
+            font-weight: 600;
+        }
+
+        .orders-container {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding-bottom: 40px;
+        }
+
+        /* Стили карточки */
+        .order-card {
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+        }
+
+        /* Темная тема */
+        .order-card.theme-dark {
+            background-color: var(--card-dark);
+            color: var(--text-dark);
+        }
+        .order-card.theme-dark .text-muted {
+            color: var(--text-muted-dark);
+        }
+
+        /* Светлая тема */
+        .order-card.theme-light {
+            background-color: var(--card-light);
+            color: var(--text-light);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .order-card.theme-light .text-muted {
+            color: var(--text-muted-light);
+        }
+
+        /* Шапка карточки */
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .price-block {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .price-block svg {
+            width: 28px;
+            height: 28px;
+            fill: var(--accent-green);
+        }
+
+        .info-block {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .addresses-count {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .order-id {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        .transport-icon {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        /* Время прибытия */
+        .arrival-time {
+            font-size: 16px;
+            margin-top: 4px;
+        }
+
+        /* Выкуп */
+        .purchase-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            margin-top: 4px;
+            opacity: 0.9;
+        }
+
+        /* Маршрут */
+        .route-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .route-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .route-number {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            flex-shrink: 0;
+            border: 2px solid;
+            background-color: transparent;
+        }
+
+        .route-details {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding-top: 4px;
+        }
+
+        .station-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #fff;
+            display: inline-block;
+            width: fit-content;
+        }
+
+        .distance {
+            font-size: 13px;
+            opacity: 0.7;
+        }
+
+        /* Груз */
+        .cargo-info {
+            margin-top: 8px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .cargo-weight {
+            font-weight: 600;
+            margin-right: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Заказы</h1>
+        <div class="controls">
+            <button class="filter-btn active" data-filter="all">Все</button>
+            <button class="filter-btn" data-filter="pedestrian">Пешие</button>
+            <button class="filter-btn" data-filter="car">Авто</button>
+        </div>
+    </div>
+
+    <div class="orders-container" id="orders-container">
+        <!-- Карточки будут вставлены сюда через JS -->
+    </div>
+
+    <script>
+        // Данные из JSON (включая визуальные стили)
+        const ordersData = [
+            {
+                "id": "178943127",
+                "payment": 3475,
+                "payment_type": "card",
+                "type": "3 адреса",
+                "transport": "pedestrian",
+                "arrival_time": "12:35 - 13:20",
+                "theme": "dark",
+                "ui_style": {
+                    "card_bg": "#3a3a3a",
+                    "route_colors": ["#a8a8a8", "#e67e22", "#a8a8a8"]
+                },
+                "route": [
+                    { "order": 1, "station": "Дмитровская", "distance_km": 0.38 },
+                    { "order": 2, "station": "Панки", "distance_km": 2.77 },
+                    { "order": 3, "station": "Дмитровская", "distance_km": 0.38 }
+                ],
+                "cargo": {
+                    "weight_limit": "До 5 кг",
+                    "description": "Ноутбук Lenovo ThinkBook 16 G8 IAL 16\" WUXGA (1920x1200) IPS 300N Ultra 7 255H, 1x16GB DDR5-5600, 512GB SSD M.2, Intel Graphics, WiFi6E, Кb 21SKS05C00"
+                }
+            },
+            {
+                "id": "1777861555",
+                "date": "Среда, 2 дек",
+                "payment": 7777,
+                "payment_type": "card",
+                "type": "2 адреса",
+                "transport": "pedestrian",
+                "arrival_time": "17:07 - 18:12",
+                "theme": "dark",
+                "ui_style": {
+                    "card_bg": "#3a3a3a",
+                    "route_colors": ["#2b7bb9", "#2b7bb9"]
+                },
+                "route": [
+                    { "order": 1, "station": "Семёновская", "distance_km": 0.52 },
+                    { "order": 2, "station": "Семёновская", "distance_km": 0.65 }
+                ],
+                "cargo": { "weight_limit": "До 1 кг", "description": "посылка" }
+            },
+            {
+                "id": "178857515",
+                "payment": 1220,
+                "payment_type": "card",
+                "type": "2 адреса",
+                "transport": "car",
+                "arrival_time": "16:44 - 17:29",
+                "purchase_amount": 10000,
+                "theme": "dark",
+                "ui_style": {
+                    "card_bg": "#3a3a3a",
+                    "route_colors": ["#2b7bb9", "#2e9e6b"]
+                },
+                "route": [
+                    { "order": 1, "station": "Партизанская", "distance_km": 0.77 },
+                    { "order": 2, "station": "Нижегородская", "distance_km": 0.92 }
+                ],
+                "cargo": { "weight_limit": "До 5 кг", "description": "Запчасть срочная доставка!!!" }
+            },
+            {
+                "id": "178855879",
+                "payment": 1796,
+                "payment_type": "card",
+                "type": "2 адреса",
+                "transport": "car",
+                "arrival_time": "16:36 - 18:00",
+                "theme": "dark",
+                "ui_style": {
+                    "card_bg": "#3a3a3a",
+                    "route_colors": ["#2e9e6b", "#a8a8a8"]
+                },
+                "route": [
+                    { "order": 1, "station": "Кучино", "distance_km": 0.93 },
+                    { "order": 2, "station": "Бибирево", "distance_km": 1.16 }
+                ],
+                "cargo": { "weight_limit": "До 5 кг", "description": "стом. Материалы" }
+            },
+            {
+                "id": "178855851",
+                "payment": 2141,
+                "payment_type": "card",
+                "type": "2 адреса",
+                "transport": "car",
+                "arrival_time": "16:35 - 17:27",
+                "theme": "dark",
+                "ui_style": {
+                    "card_bg": "#3a3a3a",
+                    "route_colors": ["#2e9e6b", "#a8a8a8"]
+                },
+                "route": [
+                    { "order": 1, "station": "Ольгино", "distance_km": 1.51 },
+                    { "order": 2, "station": "Дмитровская", "distance_km": 0.45 }
+                ],
+                "cargo": { "weight_limit": "До 15 кг", "description": "Ткань" }
+            },
+            {
+                "id": "178833602",
+                "payment": 907,
+                "payment_type": "card",
+                "type": "2 адреса",
+                "transport": "car",
+                "arrival_time": "14:28 - 15:33",
+                "theme": "light",
+                "ui_style": {
+                    "card_bg": "#f2f2f2",
+                    "route_colors": ["#e6a817", "#d63d84"]
+                },
+                "route": [
+                    { "order": 1, "station": "Баковка", "distance_km": 0.48 },
+                    { "order": 2, "station": "Щукинская", "distance_km": 0.81 }
+                ],
+                "cargo": { "weight_limit": "До 15 кг", "description": "сувениры" }
+            },
+            {
+                "id": "178683180",
+                "date": "Сегодня",
+                "payment": 1351,
+                "payment_type": "card",
+                "type": "2 адреса",
+                "transport": "car",
+                "arrival_time": "13:06 - 13:51",
+                "theme": "dark",
+                "ui_style": {
+                    "card_bg": "#3a3a3a",
+                    "route_colors": ["#d32f2f", "#d32f2f"]
+                },
+                "route": [
+                    { "order": 1, "station": "Румянцево", "distance_km": 0.63 },
+                    { "order": 2, "station": "Парк культуры", "distance_km": 0.19 }
+                ],
+                "cargo": { "weight_limit": "До 5 кг", "description": "ноутбук ХФ Лабс" }
+            },
+            {
+                "id": "178673650",
+                "payment": 912,
+                "payment_type": "card",
+                "type": "2 адреса",
+                "transport": "car",
+                "arrival_time": "11:16 - 12:01",
+                "theme": "dark",
+                "ui_style": {
+                    "card_bg": "#3a3a3a",
+                    "route_colors": ["#2b7bb9", "#2b7bb9"]
+                },
+                "route": [
+                    { "order": 1, "station": "Бауманская", "distance_km": 0.76 },
+                    { "order": 2, "station": "Арбатская", "distance_km": 0.69 }
+                ],
+                "cargo": { "weight_limit": "До 5 кг", "description": "Косметика" }
+            }
+        ];
+
+        // SVG иконки
+        const icons = {
+            pedestrian: `<svg class="transport-icon" viewBox="0 0 24 24"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"/></svg>`,
+            car: `<svg class="transport-icon" viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>`
+        };
+
+        const cardIcon = `<svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>`;
+        const cartIcon = `<svg class="transport-icon" style="width:16px; height:16px; fill: currentColor; display:inline-block; vertical-align:middle; margin-right:4px;" viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>`;
+
+        const container = document.getElementById('orders-container');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        // Функция отрисовки карточек
+        function renderOrders(filter = 'all') {
+            container.innerHTML = '';
+            
+            const filteredData = filter === 'all' 
+                ? ordersData 
+                : ordersData.filter(o => o.transport === filter);
+
+            filteredData.forEach(order => {
+                const card = document.createElement('div');
+                card.className = `order-card theme-${order.theme}`;
+                // Применяем кастомный фон, если есть
+                if (order.ui_style && order.ui_style.card_bg) {
+                    card.style.backgroundColor = order.ui_style.card_bg;
+                }
+
+                // Формируем HTML маршрута
+                let routeHTML = '';
+                order.route.forEach((stop, index) => {
+                    const color = order.ui_style.route_colors[index] || '#a8a8a8';
+                    routeHTML += `
+                        <div class="route-item">
+                            <div class="route-number" style="border-color: ${color}; color: ${order.theme === 'dark' ? '#fff' : '#000'}">${stop.order}</div>
+                            <div class="route-details">
+                                <span class="station-badge" style="background-color: ${color};">${stop.station}</span>
+                                <span class="distance">${stop.distance_km.toFixed(2)} км от станции до адреса</span>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                // Блок с датой, если есть
+                const dateHTML = order.date ? `<div style="font-size: 13px; opacity: 0.7; margin-bottom: 8px;">${order.date}</div>` : '';
+
+                // Блок с выкупом, если есть
+                const purchaseHTML = order.purchase_amount 
+                    ? `<div class="purchase-info">${cartIcon} ${order.purchase_amount.toLocaleString('ru-RU')} ₽ выкуп</div>` 
+                    : '';
+
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div class="price-block">
+                            ${order.payment.toLocaleString('ru-RU')}
+                            ${cardIcon}
+                        </div>
+                        <div class="info-block">
+                            <div class="addresses-count">${order.type} №${order.id}</div>
+                            ${dateHTML}
+                            <div class="arrival-time">Прибыть с ${order.arrival_time.split(' - ')[0]} до ${order.arrival_time.split(' - ')[1]}</div>
+                            ${purchaseHTML}
+                        </div>
+                        <div style="margin-left: 10px; display: flex; align-items: flex-start;">
+                            ${icons[order.transport]}
+                        </div>
+                    </div>
+                    
+                    <div class="route-list">
+                        ${routeHTML}
+                    </div>
+
+                    <div class="cargo-info">
+                        <span class="cargo-weight">${order.cargo.weight_limit}.</span>
+                        <span class="text-muted">${order.cargo.description}</span>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            if (filteredData.length === 0) {
+                container.innerHTML = '<p style="text-align:center; opacity:0.5; margin-top:20px;">Нет заказов с таким типом транспорта</p>';
+            }
+        }
+
+        // Обработчики фильтров
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Меняем активный класс
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                // Отрисовываем
+                const filterType = btn.getAttribute('data-filter');
+                renderOrders(filterType);
+            });
+        });
+
+        // Первичная отрисовка
+        renderOrders('all');
+    </script>
+</body>
+</html>
