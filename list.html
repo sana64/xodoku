@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Заказы</title>
+    <style>
+        :root {
+            --bg-color: #f4f4f5;
+            --card-bg: #ffffff;
+            --text-main: #000000;
+            --text-secondary: #888888;
+            --border-color: #e5e5e5;
+            --green-badge: #76c824;
+            --red-badge: #f47c7c;
+            --orange-badge: #f29c38;
+            --gray-badge: #a3a3a3;
+            --light-gray-badge: #cccccc;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Имитация мобильного контейнера для десктопа */
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background-color: var(--card-bg);
+            min-height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: var(--card-bg);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header-icons {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #ff3b30;
+            color: white;
+            font-size: 10px;
+            padding: 2px 5px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            padding: 0 16px 16px 16px;
+            gap: 8px;
+            background: var(--card-bg);
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 10px 16px;
+            border-radius: 20px;
+            font-size: 15px;
+            white-space: nowrap;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: var(--text-main);
+        }
+
+        .tab.active {
+            background-color: #2b2b2b;
+            color: white;
+        }
+
+        /* Date Header */
+        .date-header {
+            background-color: var(--bg-color);
+            padding: 10px 16px;
+            font-size: 15px;
+            color: #333;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* Order List */
+        .orders-list {
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 80px; /* space for bottom nav */
+        }
+
+        .order-item {
+            padding: 16px;
+            border-bottom: 8px solid var(--bg-color);
+            display: flex;
+            gap: 12px;
+        }
+
+        .order-price {
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: flex-start;
+            gap: 4px;
+            min-width: 60px;
+        }
+
+        .price-icon {
+            color: var(--green-badge);
+            font-size: 16px;
+            line-height: 1.2;
+        }
+
+        .order-details {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .order-top-card {
+            background-color: var(--bg-color);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .order-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .order-title {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .order-number {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: normal;
+            margin-left: 4px;
+        }
+
+        .transport-icon {
+            font-size: 16px;
+        }
+
+        .order-time {
+            font-size: 15px;
+        }
+
+        /* Stations */
+        .stations-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+        }
+
+        .station-row {
+            display: flex;
+            gap: 12px;
+            position: relative;
+        }
+
+        /* Линия соединяющая станции */
+        .station-row:not(:last-child)::before {
+            content: '';
+            position: absolute;
+            left: 12px;
+            top: 24px;
+            bottom: -12px;
+            width: 1px;
+            background-color: var(--border-color);
+            z-index: 1;
+        }
+
+        .station-number {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 1px solid;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 500;
+            background: var(--card-bg);
+            z-index: 2;
+            flex-shrink: 0;
+        }
+
+        .station-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .station-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            color: white;
+            font-size: 13px;
+            font-weight: 500;
+            width: fit-content;
+        }
+
+        .station-distance {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .cargo-info {
+            font-size: 14px;
+            color: var(--text-main);
+            margin-top: 4px;
+        }
+
+        /* Цвета станций (приблизительные из скриншотов) */
+        .color-red { color: #f47c7c; border-color: #f47c7c; }
+        .bg-red { background-color: #f47c7c; }
+        
+        .color-gray { color: #a3a3a3; border-color: #a3a3a3; }
+        .bg-gray { background-color: #a3a3a3; }
+        
+        .color-green { color: #76c824; border-color: #76c824; }
+        .bg-green { background-color: #76c824; }
+        
+        .color-black { color: #2b2b2b; border-color: #2b2b2b; }
+        .bg-black { background-color: #2b2b2b; }
+
+        .color-orange { color: #f29c38; border-color: #f29c38; }
+        .bg-orange { background-color: #f29c38; }
+
+        .color-lightgreen { color: #9acd32; border-color: #9acd32; }
+        .bg-lightgreen { background-color: #9acd32; }
+
+        .color-purple { color: #9c27b0; border-color: #9c27b0; }
+        .bg-purple { background-color: #9c27b0; }
+
+        .color-blue { color: #03a9f4; border-color: #03a9f4; }
+        .bg-blue { background-color: #03a9f4; }
+
+        .color-brown { color: #8d6e63; border-color: #8d6e63; }
+        .bg-brown { background-color: #8d6e63; }
+
+        .color-darkgreen { color: #2e7d32; border-color: #2e7d32; }
+        .bg-darkgreen { background-color: #2e7d32; }
+
+        .color-yellow { color: #ffc107; border-color: #ffc107; }
+        .bg-yellow { background-color: #ffc107; }
+
+        .color-pink { color: #e91e63; border-color: #e91e63; }
+        .bg-pink { background-color: #e91e63; }
+
+        .color-darkorange { color: #f57c00; border-color: #f57c00; }
+        .bg-darkorange { background-color: #f57c00; }
+
+        .color-teal { color: #80cbc4; border-color: #80cbc4; }
+        .bg-teal { background-color: #80cbc4; }
+
+        .color-slate { color: #607d8b; border-color: #607d8b; }
+        .bg-slate { background-color: #607d8b; }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid var(--border-color);
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            color: #333;
+            text-decoration: none;
+        }
+
+        .nav-icon {
+            font-size: 20px;
+        }
+        
+        .status-toggle {
+            width: 40px;
+            height: 20px;
+            background-color: #76c824;
+            border-radius: 10px;
+            position: relative;
+            margin-top: 4px;
+        }
+        
+        .status-toggle::after {
+            content: '';
+            position: absolute;
+            right: 2px;
+            top: 2px;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Header -->
+    <header class="header">
+        <h1>Заказы</h1>
+        <div class="header-icons">
+            <button class="icon-btn">
+                🚗
+                <span class="badge">99+</span>
+            </button>
+            <button class="icon-btn">❓</button>
+        </div>
+    </header>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab">Доступные</button>
+        <button class="tab">Активные</button>
+        <button class="tab active">Завершённые</button>
+    </div>
+
+    <!-- Orders Container -->
+    <div class="orders-list" id="ordersList">
+        <!-- Данные будут вставлены с помощью JS -->
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="#" class="nav-item">
+            <span class="nav-icon">🗃️</span>
+            <span>заказы</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">📅</span>
+            <span>слоты</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">🙂</span>
+            <span>профиль</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">💬</span>
+            <span>поддержка</span>
+        </a>
+        <a href="#" class="nav-item">
+            <div class="status-toggle"></div>
+            <span>статус</span>
+        </a>
+    </nav>
+</div>
+
+<script>
+    // Данные из предыдущего шага
+    const ordersData = [
+      {
+        "date": "2026-12-01", "day_of_week": "Вторник", "price": 1122, "order_number": "178683527", "transport": "car", "arrival_time": "13:30 - 14:00",
+        "addresses": [ { "sequence": 1, "station": "ЗИЛ", "distance_to_address_km": 0.58, "color": "red" }, { "sequence": 2, "station": "Менделеевская", "distance_to_address_km": 0.39, "color": "gray" } ],
+        "cargo_details": "До 5 кг. коробка с карточками"
+      },
+      {
+        "date": "2026-11-30", "day_of_week": "Понедельник", "price": 2341, "order_number": "178509772", "transport": "car", "arrival_time": "11:42 - 12:27",
+        "addresses": [ { "sequence": 1, "station": "Дубровка", "distance_to_address_km": 0.24, "color": "red" }, { "sequence": 2, "station": "жд.пл. Снегири", "distance_to_address_km": 0.48, "color": "black" } ],
+        "cargo_details": "До 5 кг. Стройматериалы"
+      },
+      {
+        "date": "2026-11-29", "day_of_week": "Воскресенье", "price": 601, "order_number": "178408993", "transport": "walk", "arrival_time": "15:44 - 18:30",
+        "addresses": [ { "sequence": 1, "station": "Крестьянская Застава", "distance_to_address_km": 0.55, "color": "lightgreen" }, { "sequence": 2, "station": "Нагатинская", "distance_to_address_km": 1.25, "color": "gray" } ],
+        "cargo_details": "1 кг. Подарок"
+      },
+      {
+        "date": "2026-11-29", "day_of_week": "Воскресенье", "price": 525, "order_number": "178382169", "transport": "walk", "arrival_time": "14:02 - 16:10",
+        "addresses": [ { "sequence": 1, "station": "жд.пл. Тульская", "distance_to_address_km": 1.42, "color": "black" }, { "sequence": 2, "station": "Пролетарская", "distance_to_address_km": 0.48, "color": "purple" } ],
+        "cargo_details": "1 кг. Подарок"
+      },
+      {
+        "date": "2026-11-26", "day_of_week": "Четверг", "price": 365, "order_number": "178293934", "transport": "walk", "arrival_time": "08:20 - 10:28",
+        "addresses": [ { "sequence": 1, "station": "жд.пл. Тульская", "distance_to_address_km": 1.42, "color": "black" }, { "sequence": 2, "station": "Шаболовская", "distance_to_address_km": 1.45, "color": "orange" } ],
+        "cargo_details": "1 кг. Подарок"
+      },
+      {
+        "date": "2026-11-26", "day_of_week": "Четверг", "price": 180, "order_number": "177934863", "transport": "walk", "arrival_time": "16:30 - 17:00",
+        "addresses": [ { "sequence": 1, "station": "Коломенская", "distance_to_address_km": 0.61, "color": "green" }, { "sequence": 2, "station": "Коломенская", "distance_to_address_km": 0.52, "color": "green" } ],
+        "cargo_details": "7 кг. Детские товары"
+      },
+      {
+        "date": "2026-11-26", "day_of_week": "Четверг", "price": 474, "order_number": "177923315", "transport": "walk", "arrival_time": "14:38 - 15:30",
+        "addresses": [ { "sequence": 1, "station": "Площадь Ильича", "distance_to_address_km": 0.31, "color": "yellow" }, { "sequence": 2, "station": "Нагатинская", "distance_to_address_km": 1.5, "color": "gray" } ],
+        "cargo_details": "До 1 кг. Документы"
+      },
+      {
+        "date": "2026-11-24", "day_of_week": "Вторник", "price": 798, "order_number": "177895587", "transport": "car", "arrival_time": "11:56 - 12:41",
+        "addresses": [ { "sequence": 1, "station": "Автозаводская", "distance_to_address_km": 0.44, "color": "green" }, { "sequence": 2, "station": "Серп и Молот", "distance_to_address_km": 1.06, "color": "teal" } ],
+        "cargo_details": "До 5 кг. Документы"
+      }
+    ];
+
+    // Вспомогательная функция для форматирования даты
+    function getFormattedDate(dateString, dayOfWeek) {
+        const date = new Date(dateString);
+        const months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+        return `${dayOfWeek}, ${date.getDate()} ${months[date.getMonth()]}`;
+    }
+
+    // Вспомогательная функция для иконки транспорта
+    function getTransportIcon(transport) {
+        if (transport === 'car') return '🚗';
+        if (transport === 'walk') return '🚶';
+        return '🚶🚗';
+    }
+
+    // Рендер списка заказов
+    function renderOrders() {
+        const container = document.getElementById('ordersList');
+        let currentDate = '';
+        let html = '';
+
+        ordersData.forEach(order => {
+            // Добавляем заголовок даты, если она изменилась
+            const formattedDate = getFormattedDate(order.date, order.day_of_week);
+            if (formattedDate !== currentDate) {
+                html += `<div class="date-header">${formattedDate}</div>`;
+                currentDate = formattedDate;
+            }
+
+            // Генерируем HTML для станций
+            let stationsHtml = '';
+            order.addresses.forEach((addr) => {
+                const colorClass = `color-${addr.color}`;
+                const bgClass = `bg-${addr.color}`;
+                stationsHtml += `
+                    <div class="station-row">
+                        <div class="station-number ${colorClass}">${addr.sequence}</div>
+                        <div class="station-info">
+                            <span class="station-badge ${bgClass}">${addr.station}</span>
+                            <span class="station-distance">${addr.distance_to_address_km.toFixed(2)} км от станции до адреса</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Собираем карточку заказа
+            html += `
+                <div class="order-item">
+                    <div class="order-price">
+                        ${order.price}
+                        <span class="price-icon">💳</span>
+                    </div>
+                    <div class="order-details">
+                        <div class="order-top-card">
+                            <div class="order-header-row">
+                                <div class="order-title">
+                                    ${order.addresses.length} адреса <span class="order-number">№${order.order_number}</span>
+                                </div>
+                                <div class="transport-icon">
+                                    ${getTransportIcon(order.transport)}
+                                </div>
+                            </div>
+                            <div class="order-time">
+                                Прибыть с ${order.arrival_time}
+                            </div>
+                        </div>
+                        
+                        <div class="stations-list">
+                            ${stationsHtml}
+                        </div>
+
+                        <div class="cargo-info">
+                            ${order.cargo_details}
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    // Запуск
+    document.addEventListener('DOMContentLoaded', renderOrders);
+</script>
+
+</body>
+</html>
